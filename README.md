@@ -1,24 +1,36 @@
 # MusicUnique
 
-A browser-based music catalog explorer. Search a track title and optionally an artist to inspect exact matches across public metadata catalogs.
+MusicUnique is a browser-based track discovery tool that answers a more useful question than “how many catalog rows exist?”:
 
-## What it does
-- Searches the iTunes Search API and MusicBrainz recording database.
-- Normalizes accents, punctuation and whitespace before matching.
-- Deduplicates the same title/artist result across providers.
-- Shows available releases, years, genres, artwork and source links.
-- Displays a transparent **catalog-footprint index** only when exact matches exist and at least one catalog responds.
-- Labels partial provider failures instead of treating them as zero matches.
-- Provides Google, Bing and MusicBrainz discovery links.
-- No API key, account or backend required.
+**Does this feel like a hidden gem, or is it already everywhere?**
+
+Enter a track title and optionally an artist. The app searches public web indexes through Google/Bing result pages (via the Jina Reader text gateway) and checks iTunes + MusicBrainz metadata. It then gives a human-readable rarity/discoverability verdict.
+
+## Verdicts
+- **Potential hidden gem** — very small discoverable web/catalog footprint.
+- **Underrated find** — limited indexed footprint.
+- **Has an audience** — some presence across sources.
+- **Already known** — substantial discoverability.
+- **Heavily exposed** — broad footprint across indexed sources.
+
+The 0–100 score is a heuristic rarity estimate: higher means fewer observed public references. It is not a probability, a streaming count, a quality rating or an audio originality detector. Confidence and partial-source failures are shown separately.
+
+## Signals used
+- Distinct domains returned by web search.
+- Number of indexed result links surfaced by the search gateway.
+- iTunes search result count.
+- MusicBrainz recording search count.
+- Exact title/artist matches and catalog coverage.
+
+Search results are sampled and vary by region, provider, indexing and time. Google/Bing pages may block the text gateway; when that happens the app marks missing sources rather than treating missing data as zero popularity. A small result sample is evidence of low discoverability, not proof that nobody knows the track.
 
 ## Run locally
-Open `index.html` or serve this directory with any static web server. The catalog matching logic is in `music-engine.js`.
+Serve this directory with any static web server. The app is static and requires no account or API key.
 
 ## Tests
-Run `node --test` with Node.js 20+.
+Run `node --test` with Node.js 20+. Browser tests use Playwright Chromium.
 
-## Important limitations
-The index is a rough estimate derived from the number of distinct title/artist matches and catalog releases returned by the queried providers. It is not a measure of audio originality, melody similarity, copyright risk, quality or streaming popularity. Metadata coverage varies; browser CORS, provider rate limits and outages can produce partial results. The app does not download or fingerprint audio and does not scrape Google or Bing result pages.
+## Limitations
+MusicUnique does not play, download or fingerprint audio. It cannot determine melody similarity, originality, copyright status, actual streams, TikTok usage, playlist reach, listener sentiment or whether a song is objectively good. “Gem” is a discovery-style interpretation of public search footprint, not an objective music judgment.
 
 MIT
