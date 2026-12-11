@@ -32,16 +32,16 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.12;ba
 <script>
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-let activeController=null;
+let activeController=null,requestSequence=0;
 function resetView(){ $('score').textContent='—';$('bar').style.width='0';$('verdict').textContent='Your next discovery starts here';$('explain').textContent='Search a track to see how visible its title and artist are in the catalogs we can reach.';['matches','albums','artists','genres'].forEach(id=>$(id).textContent='—');$('links').innerHTML='';$('resultstate').textContent='AWAITING SEARCH';$('results').className='empty';$('results').innerHTML='<div><div class="emptyicon">♫</div><b>Your results will land here.</b><br>Search by track name to explore matching releases<br>and artist metadata.</div>'}
 async function fetchJson(url,signal){const response=await fetch(url,{signal,headers:{Accept:'application/json'}});if(!response.ok)throw new Error('HTTP '+response.status);return response.json()}
 async function searchTrack(event){
  event.preventDefault();const title=$('title').value.trim(),artist=$('artist').value.trim();if(!title)return;
- if(activeController)activeController.abort();const controller=new AbortController();activeController=controller;const timeout=setTimeout(()=>controller.abort(),14000);
+ const requestId=++requestSequence;if(activeController)activeController.abort();const controller=new AbortController();activeController=controller;const timeout=setTimeout(()=>controller.abort(),14000);
  $('go').disabled=true;$('go').textContent='Searching…';$('resultstate').textContent='QUERYING CATALOGS';$('results').className='empty';$('results').textContent='Searching public catalogs…';
  const term=[title,artist].filter(Boolean).join(' '),mbQuery=artist?'recording:"'+title+'" AND artist:"'+artist+'"':'recording:"'+title+'"';
  const urls=['https://itunes.apple.com/search?'+new URLSearchParams({term,entity:'song',limit:'40'}),'https://musicbrainz.org/ws/2/recording/?'+new URLSearchParams({query:mbQuery,fmt:'json',limit:'40'})];
- const responses=await Promise.allSettled(urls.map(url=>fetchJson(url,controller.signal)));clearTimeout(timeout);
+ const responses=await Promise.allSettled(urls.map(url=>fetchJson(url,controller.signal)));clearTimeout(timeout);if(requestId!==requestSequence)return;
  const itunes=responses[0].status==='fulfilled'?responses[0].value.results||[]:[],musicbrainz=responses[1].status==='fulfilled'?responses[1].value.recordings||[]:[];
  const itunesExact=itunes.filter(item=>item.trackName?.trim().toLowerCase()===title.toLowerCase()&&(!artist||item.artistName?.toLowerCase().includes(artist.toLowerCase())));
  const mbExact=musicbrainz.filter(item=>item.title?.trim().toLowerCase()===title.toLowerCase()&&(!artist||item['artist-credit']?.map(part=>part.name).join('').toLowerCase().includes(artist.toLowerCase())));
