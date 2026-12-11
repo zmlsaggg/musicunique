@@ -1,6 +1,6 @@
 ;(function(root,factory){const api=factory();if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.MusicEngine=api;})(typeof globalThis!=="undefined"?globalThis:this,function(){
 "use strict";
-function normalize(value){return String(value??"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/&/g," and ").replace(/[^\\p{L}\\p{N}]+/gu," ").trim().replace(/\\s+/g," ")}
+function normalize(value){return String(value??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/&/g," and ").replace(/[^\p{L}\p{N}]+/gu," ").trim().replace(/\s+/g," ")}
 function artistCreditName(credit){if(!Array.isArray(credit))return "";return credit.map(part=>typeof part==="string"?part:(part?.name||"")+(part?.joinphrase||"")).join("").trim()}
 function safeExternalUrl(value,allowed){try{const url=new URL(value);return url.protocol==="https:"&&!url.username&&!url.password&&allowed.includes(url.hostname)?url.href:""}catch{return ""}}
 function artistMatches(found,wanted){const a=normalize(found),b=normalize(wanted);return !b||a===b||a.includes(b)||b.includes(a)}
@@ -20,10 +20,10 @@ function collectMatches(itunes,recordings,title,artist){
  return [...map.values()].map(item=>({...item,albums:[...item.albums],years:[...item.years],genres:[...item.genres],sources:[...item.sources],url:item.urls[0]||""})).sort((a,b)=>a.title.localeCompare(b.title)||a.artist.localeCompare(b.artist));
 }
 function parseWebSearch(text,provider){
- const raw=String(text||""),links=[...raw.matchAll(/\\[([^\\]]{2,180})\\]\\((https?:\\/\\/[^\\s)]+)\\)/g)],seen=new Set(),results=[];
- for(const m of links){try{const u=new URL(m[2]);if(!/^https?:$/.test(u.protocol)||/google\\.|bing\\.|r\\.jina\\.ai/.test(u.hostname))continue;const host=u.hostname.replace(/^www\\./,"");if(seen.has(host))continue;seen.add(host);results.push({title:m[1].trim(),url:u.href,domain:host,provider})}catch{}}
+ const raw=String(text||""),links=[...raw.matchAll(/\[([^\]]{2,180})\]\((https?:\/\/[^\s)]+)\)/g)],seen=new Set(),results=[];
+ for(const m of links){try{const u=new URL(m[2]);if(!/^https?:$/.test(u.protocol)||/google\.|bing\.|r\.jina\.ai/.test(u.hostname))continue;const host=u.hostname.replace(/^www\./,"");if(seen.has(host))continue;seen.add(host);results.push({title:m[1].trim(),url:u.href,domain:host,provider})}catch{}}
  // Reader output sometimes renders plain result URLs rather than Markdown links.
- if(!results.length){for(const m of raw.matchAll(/https?:\\/\\/[^\\s<>)]{8,}/g)){try{const u=new URL(m[0]);const host=u.hostname.replace(/^www\\./,"");if(!seen.has(host)&&!/(google|bing|jina)\\./.test(host)){seen.add(host);results.push({title:host,url:u.href,domain:host,provider})}}catch{}}}
+ if(!results.length){for(const m of raw.matchAll(/https?:\/\/[^\s<>)]{8,}/g)){try{const u=new URL(m[0]);const host=u.hostname.replace(/^www\./,"");if(!seen.has(host)&&!/(google|bing|jina)\./.test(host)){seen.add(host);results.push({title:host,url:u.href,domain:host,provider})}}catch{}}}
  return {provider,ok:raw.length>80,results:results.slice(0,30),mentions:results.length};
 }
 function assessDiscovery({webSearches=[],matches=[],catalogCounts={}}){
