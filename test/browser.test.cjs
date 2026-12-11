@@ -15,7 +15,7 @@ test('MusicUnique combines web and catalog evidence into a human verdict',async(
   await page.locator('#title').fill('Star Shopping');await page.locator('#artist').fill('Lil Peep');await page.locator('#go').click();
   await page.waitForFunction(()=>document.querySelector('#resultstate').textContent.includes('2/2 CATALOGS'));
   assert.equal(await page.locator('#matches').innerText(),'2');
-  assert.equal(await page.locator('.track').count(),2);
+  assert.equal(await page.locator('.track').count(),3); // one catalog match + two web-index sources
   assert.notEqual(await page.locator('#score').innerText(),'—');
   assert.notEqual(await page.locator('#verdict').innerText(),'Your next discovery starts here');
  }finally{await browser.close()}
