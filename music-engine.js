@@ -1,8 +1,8 @@
 ;(function(root,factory){const api=factory();if(typeof module!=="undefined"&&module.exports)module.exports=api;if(root)root.MusicEngine=api;})(typeof globalThis!=="undefined"?globalThis:this,function(){
 "use strict";
-function normalize(value){return String(value??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase().replace(/&/g," and ").replace(/[^\p{L}\p{N}]+/gu," ").trim().replace(/\s+/g," ")}
+function normalize(value){return String(value??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/&/g," and ").replace(/[^\p{L}\p{N}]+/gu," ").trim().replace(/\s+/g," ")}
 function artistCreditName(credit){if(!Array.isArray(credit))return "";return credit.map(part=>typeof part==="string"?part:(part?.name||"")+(part?.joinphrase||"")).join("").trim()}
-function safeExternalUrl(value,allowed){try{const url=new URL(value);return url.protocol==="https:"&&allowed.includes(url.hostname)?url.href:""}catch{return ""}}
+function safeExternalUrl(value,allowed){try{const url=new URL(value);return url.protocol==="https:"&&!url.username&&!url.password&&allowed.includes(url.hostname)?url.href:""}catch{return ""}}
 function collectMatches(itunes,recordings,title,artist){
  const wantedTitle=normalize(title),wantedArtist=normalize(artist),map=new Map();
  function put(record,source){
