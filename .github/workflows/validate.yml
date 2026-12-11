@@ -15,8 +15,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check embedded JavaScript syntax
+      - name: Check JavaScript syntax
         run: |
+          node --check music-engine.js
           node - <<'NODE'
           const fs = require('node:fs');
           const html = fs.readFileSync('index.html', 'utf8');
@@ -29,6 +30,8 @@ jobs:
           });
           console.log('Validated ' + scripts.length + ' inline script(s).');
           NODE
+      - name: Run unit tests
+        run: node --test
       - name: Check required page structure
         run: |
           node - <<'NODE'
