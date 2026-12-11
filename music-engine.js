@@ -29,7 +29,7 @@ function parseWebSearch(text,provider){
 function assessDiscovery({webSearches=[],matches=[],catalogCounts={}}){
  const searches=webSearches.filter(x=>x&&x.ok),domains=new Set(searches.flatMap(x=>(x.results||[]).map(r=>r.domain))),webMentions=searches.reduce((n,x)=>n+(x.mentions||0),0),catalogHits=Number(catalogCounts.itunes||0)+Number(catalogCounts.musicbrainz||0),exact=matches.length;
  if(!searches.length&&!catalogCounts.itunesOk&&!catalogCounts.musicbrainzOk)return {score:null,verdict:"Не удалось собрать данные",level:"unknown",confidence:"нет данных",explain:"Поисковый источник и музыкальные каталоги не ответили. Это не означает, что трек редкий."};
- const footprint=webMentions*1.35+domains.size*2.2+Math.min(catalogHits,50)*.8+Math.min(exact,20)*1.5;
+ const footprint=webMentions*1.35+domains.size*2.2+Math.min(Math.log2(1+catalogHits)*3,18)+Math.min(exact,20)*1.5;
  const score=Math.max(0,Math.min(100,Math.round(100-footprint*1.55)));
  let verdict,level;
  if(score>=82){verdict="Похоже на скрытый гем";level="gem"}
