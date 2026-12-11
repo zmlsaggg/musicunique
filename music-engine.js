@@ -24,7 +24,7 @@ function parseWebSearch(text,provider){
  for(const m of links){try{const u=new URL(m[2]);if(!/^https?:$/.test(u.protocol)||/google\.|bing\.|r\.jina\.ai/.test(u.hostname))continue;const host=u.hostname.replace(/^www\./,"");if(seen.has(host))continue;seen.add(host);results.push({title:m[1].trim(),url:u.href,domain:host,provider})}catch{}}
  // Reader output sometimes renders plain result URLs rather than Markdown links.
  if(!results.length){for(const m of raw.matchAll(/https?:\/\/[^\s<>)]{8,}/g)){try{const u=new URL(m[0]);const host=u.hostname.replace(/^www\./,"");if(!seen.has(host)&&!/(google|bing|jina)\./.test(host)){seen.add(host);results.push({title:host,url:u.href,domain:host,provider})}}catch{}}}
- return {provider,ok:raw.length>80,results:results.slice(0,30),mentions:results.length};
+ const explicitEmpty=/no results found|did not match any documents|no results for/i.test(raw);return {provider,ok:results.length>0||explicitEmpty,results:results.slice(0,30),mentions:results.length};
 }
 function assessDiscovery({webSearches=[],matches=[],catalogCounts={}}){
  const searches=webSearches.filter(x=>x&&x.ok),domains=new Set(searches.flatMap(x=>(x.results||[]).map(r=>r.domain))),webMentions=searches.reduce((n,x)=>n+(x.mentions||0),0),catalogHits=Number(catalogCounts.itunes||0)+Number(catalogCounts.musicbrainz||0),exact=matches.length;
