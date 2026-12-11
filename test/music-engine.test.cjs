@@ -30,3 +30,8 @@ test('returns null for no matches and bounded score for matches', () => {
   const score=scoreFootprint([{albums:['Album']}]);
   assert.ok(score>=0&&score<=100);
 });
+
+test('rejects URLs containing embedded credentials', () => {
+  const matches=collectMatches([{trackName:'Song',artistName:'Artist',trackViewUrl:'https://user:pass@music.apple.com/song'}],[],'Song','Artist');
+  assert.equal(matches[0].url,'');
+});
