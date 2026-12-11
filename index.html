@@ -54,6 +54,7 @@ async function searchTrack(event){
   timeout=setTimeout(()=>{timedOut=true;controller.abort()},25000);
   const responses=await Promise.allSettled([...urls.map(url=>fetchJson(url,controller.signal)),...webUrls.map(([,url])=>fetchText(url,controller.signal))]);
   if(requestId!==requestSequence)return;
+  if(timedOut){$('resultstate').textContent='SEARCH TIMED OUT';$('results').className='empty';$('results').textContent='Search timed out. Please try again.';$('explain').textContent='Search providers did not respond within 25 seconds. No rarity score was invented.';return}
   const itunesOk=responses[0].status==='fulfilled'&&Array.isArray(responses[0].value.results),musicbrainzOk=responses[1].status==='fulfilled'&&Array.isArray(responses[1].value.recordings);
   const itunes=itunesOk?responses[0].value.results:[],recordings=musicbrainzOk?responses[1].value.recordings:[];
   const webSearches=responses.slice(2).map((result,index)=>result.status==='fulfilled'?window.MusicEngine.parseWebSearch(result.value,webUrls[index][0]):{provider:webUrls[index][0],ok:false,results:[],mentions:0});
