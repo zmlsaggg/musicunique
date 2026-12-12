@@ -29,7 +29,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.12;ba
 <div class="disclaimer"><b>✳</b><div><strong>Rarity isn't originality.</strong> This index estimates catalog visibility for a title/artist combination. It does not listen to audio, compare melodies, measure streaming popularity, assess quality or establish copyright status. Catalog coverage varies, so partial results are clearly labeled.</div></div>
 <footer class="footer"><span>MUSICUNIQUE — OPEN-DATA MUSIC SCOUT</span><span>FOLLOW THE SOUND · 2026</span></footer>
 </main>
-<script src="./music-engine.js"></script>
+<script src="./music-engine.js?v=9c569b7"></script>
 <script>
 const $=id=>document.getElementById(id);
 let activeController=null,requestSequence=0;
@@ -46,26 +46,30 @@ async function searchTrack(event){
  const term=[title,artist].filter(Boolean).join(' '),quoted='"'+title.replace(/"/g,'')+'" '+artist;
  const mbQuery='recording:"'+title.replace(/["\\]/g,' ')+'"'+(artist?' AND artistname:"'+artist.replace(/["\\]/g,' ')+'"':'');
  const urls=['https://itunes.apple.com/search?'+new URLSearchParams({term,entity:'song',limit:'100'}),'https://musicbrainz.org/ws/2/recording/?'+new URLSearchParams({query:mbQuery,fmt:'json',limit:'100',inc:'releases+tags'})];
- const webUrls=[
-  ['Google','https://r.jina.ai/http://www.google.com/search?q='+encodeURIComponent(quoted)],
-  ['Bing','https://r.jina.ai/http://www.bing.com/search?q='+encodeURIComponent(quoted)]
+ const queries=[
+  ['Google · exact','https://r.jina.ai/http://www.google.com/search?q='+encodeURIComponent(quoted)],
+  ['Bing · exact','https://r.jina.ai/http://www.bing.com/search?q='+encodeURIComponent(quoted)],
+  ['Google · SoundCloud','https://r.jina.ai/http://www.google.com/search?q='+encodeURIComponent(quoted+' site:soundcloud.com')],
+  ['Google · Bandcamp','https://r.jina.ai/http://www.google.com/search?q='+encodeURIComponent(quoted+' site:bandcamp.com')],
+  ['Google · YouTube','https://r.jina.ai/http://www.google.com/search?q='+encodeURIComponent(quoted+' site:youtube.com')],
+  ['Google · community','https://r.jina.ai/http://www.google.com/search?q='+encodeURIComponent(quoted+' (site:reddit.com OR site:genius.com OR site:rateyourmusic.com)')]
  ];
  try{
   timeout=setTimeout(()=>{timedOut=true;controller.abort()},25000);
-  const responses=await Promise.allSettled([...urls.map(url=>fetchJson(url,controller.signal)),...webUrls.map(([,url])=>fetchText(url,controller.signal))]);
+  const responses=await Promise.allSettled([...urls.map(url=>fetchJson(url,controller.signal)),...queries.map(([,url])=>fetchText(url,controller.signal))]);
   if(requestId!==requestSequence)return;
   if(timedOut){$('resultstate').textContent='SEARCH TIMED OUT';$('results').className='empty';$('results').textContent='Search timed out. Please try again.';$('explain').textContent='Search providers did not respond within 25 seconds. No rarity score was invented.';return}
   const itunesOk=responses[0].status==='fulfilled'&&Array.isArray(responses[0].value.results),musicbrainzOk=responses[1].status==='fulfilled'&&Array.isArray(responses[1].value.recordings);
   const itunes=itunesOk?responses[0].value.results:[],recordings=musicbrainzOk?responses[1].value.recordings:[];
-  const webSearches=responses.slice(2).map((result,index)=>result.status==='fulfilled'?window.MusicEngine.parseWebSearch(result.value,webUrls[index][0]):{provider:webUrls[index][0],ok:false,results:[],mentions:0});
-  const matches=window.MusicEngine.collectMatches(itunes,recordings,title,artist);
-  const assessment=window.MusicEngine.assessDiscovery({webSearches,matches,catalogCounts:{itunes:itunesOk?(responses[0].value.resultCount||itunes.length):0,musicbrainz:musicbrainzOk?(responses[1].value.count||recordings.length):0,itunesOk,musicbrainzOk}});
+  const engine=window.MusicEngine;if(!engine||typeof engine.parseWebSearch!=='function'||typeof engine.assessDiscovery!=='function'||typeof engine.collectMatches!=='function')throw new Error('Music engine failed to load. Refresh the page to fetch the latest version.');\n  const webSearches=responses.slice(2).map((result,index)=>result.status==='fulfilled'?engine.parseWebSearch(result.value,queries[index][0]):{provider:queries[index][0],ok:false,results:[],mentions:0});
+  const matches=engine.collectMatches(itunes,recordings,title,artist);
+  const assessment=engine.assessDiscovery({webSearches,matches,catalogCounts:{itunes:itunesOk?(responses[0].value.resultCount||itunes.length):0,musicbrainz:musicbrainzOk?(responses[1].value.count||recordings.length):0,itunesOk,musicbrainzOk}});
   const webResults=webSearches.reduce((n,x)=>n+x.mentions,0),domains=new Set(webSearches.flatMap(x=>(x.results||[]).map(r=>r.domain)));
   $('score').textContent=assessment.score===null?'—':assessment.score;$('bar').style.width=(assessment.score??0)+'%';
   $('matches').textContent=webResults;$('albums').textContent=domains.size;$('artists').textContent=assessment.catalogHits;$('genres').textContent=matches.length;
   $('verdict').textContent=assessment.verdict;$('explain').textContent=assessment.explain+' Уверенность: '+assessment.confidence+'.';
   $('resultstate').textContent=webSearches.filter(x=>x.ok).length+'/2 WEB SEARCHES · '+(Number(itunesOk)+Number(musicbrainzOk))+'/2 CATALOGS';
-  $('links').replaceChildren();addSearchLink('Google','https://www.google.com/search?q='+encodeURIComponent(quoted));addSearchLink('Bing','https://www.bing.com/search?q='+encodeURIComponent(quoted));addSearchLink('MusicBrainz','https://musicbrainz.org/search?query='+encodeURIComponent(term)+'&type=recording');
+  $('links').replaceChildren();addSearchLink('Google','https://www.google.com/search?q='+encodeURIComponent(quoted));addSearchLink('Bing','https://www.bing.com/search?q='+encodeURIComponent(quoted));addSearchLink('SoundCloud','https://soundcloud.com/search?q='+encodeURIComponent(term));addSearchLink('Bandcamp','https://bandcamp.com/search?q='+encodeURIComponent(term));addSearchLink('YouTube','https://www.youtube.com/results?search_query='+encodeURIComponent(term));addSearchLink('MusicBrainz','https://musicbrainz.org/search?query='+encodeURIComponent(term)+'&type=recording');
   if(matches.length)renderTracks(matches);else{$('results').className='';const note=document.createElement('div');note.className='notice';note.textContent='No exact catalog match. The web footprint can still be assessed from indexed search results; catalog absence alone does not make a track a gem.';$('results').replaceChildren(note)}
   renderWebEvidence(webSearches);
   if(assessment.score===null){$('resultstate').textContent='NO USABLE SEARCH DATA';$('results').append(document.createTextNode('Search providers did not return usable data. Try again later.'))}
