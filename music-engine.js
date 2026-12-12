@@ -29,12 +29,15 @@ function assessDiscovery({webSearches=[],matches=[],catalogCounts={}}){
  if(!searches.length&&!catalogCounts.itunesOk&&!catalogCounts.musicbrainzOk)return {score:null,verdict:"Не удалось собрать данные",level:"unknown",confidence:"нет данных",explain:"Поисковики и музыкальные каталоги не вернули данные. Это не означает, что трек редкий."};
  // Search-result footprint is deliberately asymmetric: known music platforms matter more than one obscure blog.
  const footprint=results.length*3.1+domains.size*1.6+platformWeight+Math.min(Math.log2(1+catalogHits)*1.5,9)+Math.min(exact,15)*1.2;
- const score=Math.max(0,Math.min(100,Math.round(100-footprint)));
+ let score=Math.max(0,Math.min(100,Math.round(100-footprint)));
+ const enoughEvidence=searches.length>=3&&domains.size>=3&&results.length>=4;
+ if(!enoughEvidence)score=Math.min(score,64);
  let verdict,level;
- if(score>=82){verdict="Похоже на скрытый гем";level="gem"}else if(score>=65){verdict="Недооценённая находка";level="under"}else if(score>=42){verdict="Есть своя аудитория";level="mid"}else if(score>=20){verdict="Уже довольно на слуху";level="known"}else{verdict="Сильно засвеченный трек";level="over"}
- const confidence=searches.length>=3&&catalogCounts.itunesOk&&catalogCounts.musicbrainzOk?"средняя":searches.length>=1||catalogCounts.itunesOk||catalogCounts.musicbrainzOk?"низкая":"очень низкая";
+ if(!enoughEvidence){verdict="Слишком мало следов для уверенного вердикта";level="thin"}
+ else if(score>=82){verdict="Похоже на скрытый гем";level="gem"}else if(score>=65){verdict="Недооценённая находка";level="under"}else if(score>=42){verdict="Есть своя аудитория";level="mid"}else if(score>=20){verdict="Уже довольно на слуху";level="known"}else{verdict="Сильно засвеченный трек";level="over"}
+ const confidence=enoughEvidence&&catalogCounts.itunesOk&&catalogCounts.musicbrainzOk?"средняя":enoughEvidence?"низкая":"недостаточно данных";
  const platforms=platformSignals.map(x=>x.platform).join(", ")||"крупные платформы не обнаружены";
- const explain="Найдено "+results.length+" уникальных страниц на "+domains.size+" доменах. Платформы/сообщества: "+platforms+". Каталоги: "+catalogHits+" записей; точных совпадений: "+exact+". Оценка показывает публичную заметность, не реальные прослушивания.";
+ const explain="Найдено "+results.length+" уникальных страниц на "+domains.size+" доменах. Платформы/сообщества: "+platforms+". Каталоги: "+catalogHits+" записей; точных совпадений: "+exact+". "+(enoughEvidence?"Оценка показывает публичную заметность, не реальные прослушивания.":"Поисковая выборка слишком мала: сервис не станет называть трек гемом только из-за отсутствия результатов.");
  return {score,verdict,level,confidence,explain,webMentions:results.length,domains:domains.size,catalogHits,exact,platforms:platformSignals.map(x=>x.platform)};
 }
 return {normalize,artistCreditName,collectMatches,safeExternalUrl,parseWebSearch,assessDiscovery};
