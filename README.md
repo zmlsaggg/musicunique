@@ -4,7 +4,7 @@ MusicUnique is a browser-based track discovery tool that answers a more useful q
 
 **Does this feel like a hidden gem, or is it already everywhere?**
 
-Enter a track title and optionally an artist. The app searches public web indexes through Google/Bing result pages (via the Jina Reader text gateway) and checks iTunes + MusicBrainz metadata. It then gives a human-readable rarity/discoverability verdict.
+Enter a track title and optionally an artist. The app runs six targeted web-index queries through Google/Bing result pages (via the Jina Reader text gateway): exact title/artist, SoundCloud, Bandcamp, YouTube, and music communities. It also checks iTunes + MusicBrainz metadata. It then gives a human-readable rarity/discoverability verdict.
 
 ## Verdicts
 - **Potential hidden gem** — very small discoverable web/catalog footprint.
@@ -22,7 +22,7 @@ The 0–100 score is a heuristic rarity estimate: higher means fewer observed pu
 - MusicBrainz recording search count.
 - Exact title/artist matches and catalog coverage.
 
-Search results are sampled and vary by region, provider, indexing and time. Google/Bing pages may block the text gateway; when that happens the app marks missing sources rather than treating missing data as zero popularity. A small result sample is evidence of low discoverability, not proof that nobody knows the track.
+Search results are sampled and vary by region, provider, indexing and time. Google/Bing pages may block the text gateway; when that happens the app marks missing sources rather than treating missing data as zero popularity. A small result sample is not enough to call a track rare: the UI returns an insufficient-evidence verdict instead of awarding a high rarity score. SoundCloud/Bandcamp/YouTube pages can contribute even when the track is absent from iTunes and MusicBrainz.
 
 ## Run locally
 Serve this directory with any static web server. The app is static and requires no account or API key.
